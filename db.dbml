@@ -1,0 +1,340 @@
+// RoomOS — Database Schema
+// Reversed from roomos-api Go source (pgx repository structs + raw SQL)
+// Updated: 2026-11-28
+
+Table accounts {
+  id                uuid        [pk, default: `gen_random_uuid()`]
+  phone             varchar     [not null, unique]
+  password_hash     varchar     [not null]
+  full_name         varchar
+  role              varchar     [not null, note: 'OWNER | ADMIN | ...']
+  is_active         boolean     [not null, default: true]
+  created_at        timestamptz [not null, default: `now()`]
+  updated_at        timestamptz [not null, default: `now()`]
+}
+
+Table refresh_tokens {
+  id           uuid        [pk, default: `gen_random_uuid()`]
+  token_hash   varchar     [not null, unique]
+  device_id    varchar     [not null]
+  account_id   uuid        [not null, ref: > accounts.id]
+  expires_at   timestamptz [not null]
+  revoked_at   timestamptz
+  updated_at   timestamptz [not null, default: `now()`]
+}
+
+Table properties {
+  id                      uuid        [pk, default: `gen_random_uuid()`]
+  owner_account_id        uuid        [not null, ref: > accounts.id]
+  name                    varchar     [not null]
+  address                 varchar     [not null]
+  electric_unit_price     integer     [not null, note: 'đồng/kWh']
+  water_unit_price_meter  integer     [not null, note: 'đồng/m3']
+  water_unit_price_person integer     [not null, note: 'đồng/người/tháng']
+  bank_bin                varchar
+  bank_account_number     varchar
+  bank_account_name       varchar
+  created_at              timestamptz [not null, default: `now()`]
+  updated_at              timestamptz [not null, default: `now()`]
+}
+
+Table rooms {
+  id                  uuid        [pk, default: `gen_random_uuid()`]
+  property_id         uuid        [not null, ref: > properties.id]
+  room_number         varchar     [not null]
+  floor               integer
+  room_type           varchar
+  base_rent_price     integer     [not null, note: 'đồng — dùng làm giá mặc định khi tạo hợp đồng']
+  area                float8      [not null]
+  max_occupants       integer     [not null]
+  rental_status       varchar     [not null, default: 'VACANT', note: 'VACANT | OCCUPIED | MAINTENANCE']
+  is_under_maintenance boolean    [not null, default: false]
+  display_order       integer
+  note                text
+  created_at          timestamptz [not null, default: `now()`]
+  updated_at          timestamptz [not null, default: `now()`]
+}
+
+Table persons {
+  id                   uuid        [pk, default: `gen_random_uuid()`]
+  property_id          uuid        [not null, ref: > properties.id]
+  full_name            varchar     [not null]
+  date_of_birth        date
+  gender               varchar     [not null, note: 'MALE | FEMALE | OTHER']
+  id_card_number       varchar
+  phone                varchar
+  id_card_issue_date   date
+  id_card_issue_place  varchar
+  permanent_address    varchar
+  hometown             varchar
+  nationality          varchar
+  ethnicity            varchar
+  occupation           varchar
+  workplace            varchar
+  id_card_front_image  varchar
+  id_card_back_image   varchar
+  note                 text
+  created_at           timestamptz [not null, default: `now()`]
+  updated_at           timestamptz [not null, default: `now()`]
+}
+
+Table service_items {
+  id            uuid    [pk, default: `gen_random_uuid()`]
+  property_id   uuid    [not null, ref: > properties.id]
+  name          varchar [not null]
+  default_price integer [not null, note: 'đồng — snapshot vào contract_services khi thêm vào hợp đồng']
+  charge_type   varchar [not null, note: 'FIXED | PER_PERSON | PER_ROOM']
+  is_active     boolean [not null, default: true]
+}
+
+Table contracts {
+  id                            uuid    [pk, default: `gen_random_uuid()`]
+  property_id                   uuid    [not null, ref: > properties.id]
+  room_id                       uuid    [not null, ref: > rooms.id]
+  contract_code                 varchar [not null, unique]
+  start_date                    date    [not null]
+  actual_end_date               date
+  rent_price                    integer [not null, note: 'đồng — snapshot tại thời điểm ký, KHÔNG đọc lại từ rooms']
+  deposit_amount                integer [not null, default: 0]
+  water_billing_mode            varchar [not null, note: 'BY_METER | BY_PERSON']
+  billing_occupant_count_override integer [note: 'Ghi đè số người tính tiền nước BY_PERSON']
+  electric_unit_price_override  integer [note: 'Ghi đè đơn giá điện riêng cho hợp đồng này']
+  water_unit_price_override     integer [note: 'Ghi đè đơn giá nước riêng cho hợp đồng này']
+  status                        varchar [not null, default: 'ACTIVE', note: 'ACTIVE | ENDED']
+}
+
+Table contract_occupants {
+  id                             uuid    [pk, default: `gen_random_uuid()`]
+  contract_id                    uuid    [not null, ref: > contracts.id]
+  person_id                      uuid    [not null, ref: > persons.id]
+  role                           varchar [not null, note: 'REPRESENTATIVE | TENANT']
+  relationship_to_representative varchar
+  move_in_date                   date    [not null]
+  move_out_date                  date    [note: 'NULL = còn ở. KHÔNG BAO GIỜ xóa bản ghi']
+  is_counted_for_billing         boolean [not null, default: true]
+  temp_residence_status          varchar [not null, default: 'NONE', note: 'NONE | REGISTERED | PENDING']
+  temp_residence_from            date
+  temp_residence_to              date
+  temp_residence_note            text
+}
+
+Table contract_services {
+  id              uuid    [pk, default: `gen_random_uuid()`]
+  contract_id     uuid    [not null, ref: > contracts.id]
+  service_item_id uuid    [not null, ref: > service_items.id]
+  unit_price      integer [not null, note: 'đồng — snapshot tại thời điểm thêm vào hợp đồng']
+  quantity        integer [not null, default: 1]
+  effective_from  date    [not null]
+  effective_to    date
+}
+
+Table billing_periods {
+  id           uuid    [pk, default: `gen_random_uuid()`]
+  property_id  uuid    [not null, ref: > properties.id]
+  month        integer [not null]
+  year         integer [not null]
+  period_label varchar [not null]
+  period_from  date    [not null, note: 'GENERATED: make_date(year, month, 1)']
+  period_to    date    [not null, note: 'GENERATED: ngày cuối tháng']
+  closing_date date    [not null]
+  status       varchar [not null, default: 'OPEN', note: 'OPEN | CLOSED']
+}
+
+Table meter_readings {
+  id                      uuid    [pk, default: `gen_random_uuid()`]
+  room_id                 uuid    [not null, ref: > rooms.id]
+  contract_id             uuid    [not null, ref: > contracts.id]
+  billing_period_id       uuid    [not null, ref: > billing_periods.id]
+  utility_type            varchar [not null, note: 'ELECTRIC | WATER']
+  previous_index          integer [not null]
+  current_index           integer [not null]
+  is_opening_reading      boolean [not null, default: false, note: 'true = chỉ số đầu kỳ khi tạo hợp đồng']
+  meter_was_replaced      boolean [not null, default: false]
+  index_before_replacement integer
+  consumption             integer [not null, note: 'Tính lại tự động khi UPDATE; nếu thay đồng hồ: (index_before - prev) + current']
+  reading_date            date    [not null]
+  note                    text
+
+  indexes {
+    (room_id, billing_period_id, utility_type) [unique, name: 'uq_meter_readings_room_period_type']
+  }
+}
+
+Table invoices {
+  id               uuid    [pk, default: `gen_random_uuid()`]
+  contract_id      uuid    [not null, ref: > contracts.id]
+  room_id          uuid    [not null, ref: > rooms.id]
+  billing_period_id uuid   [not null, ref: > billing_periods.id]
+  invoice_code     varchar [not null, unique]
+  issue_date       date    [note: 'NULL = chưa phát hành (DRAFT)']
+  due_date         date
+  period_from      date    [not null]
+  period_to        date    [not null]
+  subtotal         integer [not null]
+  total_amount     integer [not null]
+  paid_amount      integer [not null, default: 0]
+  remaining_amount integer [not null]
+  status           varchar [not null, default: 'DRAFT', note: 'DRAFT | ISSUED | PARTIAL | PAID | VOID']
+  is_final_invoice boolean [not null, default: false]
+  void_reason      text
+  public_token     varchar [unique]
+}
+
+Table invoice_line_items {
+  id          uuid    [pk, default: `gen_random_uuid()`]
+  invoice_id  uuid    [not null, ref: > invoices.id]
+  line_type   varchar [not null, note: 'RENT | ELECTRIC | WATER | SERVICE | OTHER']
+  description varchar [not null]
+  quantity    integer [not null]
+  unit        varchar [not null]
+  unit_price  integer [not null, note: 'đồng — snapshot tại thời điểm phát hành, KHÔNG đổi sau đó']
+  amount      integer [not null]
+  sort_order  integer [not null, default: 0]
+}
+
+Table payments {
+  id         uuid        [pk, default: `gen_random_uuid()`]
+  invoice_id uuid        [not null, ref: > invoices.id]
+  amount     integer     [not null, note: 'đồng']
+  method     varchar     [not null, note: 'CASH | TRANSFER | ...']
+  note       text
+  paid_at    timestamptz [not null, default: `now()`]
+}
+
+// ============================================================
+// SUBSCRIPTION
+// ============================================================
+
+Table feature_catalog {
+  code          varchar(64) [pk, note: 'max_properties | max_rooms_per_property | max_total_rooms | telegram_integration | export_excel | multi_staff | api_access']
+  name          varchar     [not null]
+  description   text
+  value_type    varchar     [not null, note: 'BOOLEAN | INT | TEXT']
+  unit          varchar
+  default_value varchar
+  created_at    timestamptz [not null, default: `now()`]
+  updated_at    timestamptz [not null, default: `now()`]
+}
+
+Table subscription_plans {
+  id          uuid        [pk, default: `gen_random_uuid()`]
+  code        varchar(64) [not null, unique, note: 'FREE | BASIC | PRO']
+  name        varchar     [not null]
+  description text
+  status      varchar     [not null, default: 'ACTIVE', note: 'ACTIVE | ARCHIVED']
+  created_at  timestamptz [not null, default: `now()`]
+  updated_at  timestamptz [not null, default: `now()`]
+}
+
+Table plan_versions {
+  id              uuid        [pk, default: `gen_random_uuid()`]
+  plan_id         uuid        [not null, ref: > subscription_plans.id]
+  version_no      integer     [not null, note: 'tăng dần; không sửa version cũ khi thay giá/feature']
+  list_price      integer     [not null, default: 0, note: 'đồng/kỳ; 0 = miễn phí']
+  duration_months integer     [not null, default: 1, note: '0 = linh hoạt theo tháng']
+  changelog       text
+  effective_from  timestamptz [not null, default: `now()`]
+  is_active       boolean     [not null, default: true]
+  created_at      timestamptz [not null, default: `now()`]
+
+  indexes {
+    (plan_id, version_no) [unique]
+  }
+}
+
+Table plan_version_features {
+  id              uuid        [pk, default: `gen_random_uuid()`]
+  plan_version_id uuid        [not null, ref: > plan_versions.id]
+  feature_code    varchar(64) [not null, ref: > feature_catalog.code]
+  value           varchar     [not null, note: 'BOOLEAN→true/false; INT→số nguyên, -1=không giới hạn; TEXT→free text']
+  note            text
+
+  indexes {
+    (plan_version_id, feature_code) [unique]
+  }
+}
+
+Table owner_subscriptions {
+  id              uuid        [pk, default: `gen_random_uuid()`]
+  owner_id        uuid        [not null, ref: > accounts.id]
+  plan_id         uuid        [not null, ref: > subscription_plans.id]
+  plan_version_id uuid        [not null, ref: > plan_versions.id, note: 'snapshot tại thời điểm đăng ký — không đổi sau đó']
+  status          varchar     [not null, default: 'PENDING', note: 'PENDING | ACTIVE | SUSPENDED | CANCELLED | EXPIRED']
+  auto_renew      boolean     [not null, default: false]
+  started_at      timestamptz
+  expires_at      timestamptz
+  cancelled_at    timestamptz
+  cancel_reason   text
+  created_at      timestamptz [not null, default: `now()`]
+  updated_at      timestamptz [not null, default: `now()`]
+}
+
+Table subscription_entitlements {
+  id              uuid        [pk, default: `gen_random_uuid()`]
+  subscription_id uuid        [not null, ref: > owner_subscriptions.id]
+  feature_code    varchar(64) [not null, ref: > feature_catalog.code]
+  value           varchar     [not null, note: 'denormalized từ plan_version_features — tạo lại khi kích hoạt/gia hạn']
+  period_start    date
+  period_end      date
+  created_at      timestamptz [not null, default: `now()`]
+
+  indexes {
+    (subscription_id, feature_code, period_start) [unique]
+  }
+}
+
+Table subscription_usage_ledger {
+  id              uuid        [pk, default: `gen_random_uuid()`]
+  subscription_id uuid        [not null, ref: > owner_subscriptions.id]
+  feature_code    varchar(64) [not null, ref: > feature_catalog.code]
+  delta           integer     [not null, note: 'dương = cấp thêm, âm = tiêu thụ']
+  context_entity  varchar     [note: 'tên bảng liên quan, vd: properties']
+  context_id      uuid        [note: 'id bản ghi liên quan']
+  note            text
+  created_at      timestamptz [not null, default: `now()`, note: 'KHÔNG bao giờ UPDATE hay DELETE']
+}
+
+Table sub_invoices {
+  id               uuid        [pk, default: `gen_random_uuid()`]
+  owner_id         uuid        [not null, ref: > accounts.id]
+  subscription_id  uuid        [ref: > owner_subscriptions.id]
+  invoice_number   varchar(64) [not null, unique]
+  status           varchar     [not null, default: 'DRAFT', note: 'DRAFT | OPEN | PAID | VOID | UNCOLLECTIBLE']
+  currency         varchar(3)  [not null, default: 'VND']
+  subtotal         integer     [not null, default: 0, note: 'đồng']
+  discount_amount  integer     [not null, default: 0, note: 'đồng']
+  total_amount     integer     [not null, default: 0, note: 'đồng']
+  paid_amount      integer     [not null, default: 0, note: 'đồng']
+  issue_date       date
+  due_date         date
+  paid_at          timestamptz
+  note             text
+  created_at       timestamptz [not null, default: `now()`]
+  updated_at       timestamptz [not null, default: `now()`]
+}
+
+Table sub_invoice_items {
+  id          uuid    [pk, default: `gen_random_uuid()`]
+  invoice_id  uuid    [not null, ref: > sub_invoices.id]
+  description varchar [not null]
+  quantity    integer [not null, default: 1]
+  unit_price  integer [not null, note: 'đồng']
+  amount      integer [not null, note: 'đồng']
+  sort_order  integer [not null, default: 0]
+}
+
+Table sub_transactions {
+  id                     uuid        [pk, default: `gen_random_uuid()`]
+  invoice_id             uuid        [not null, ref: > sub_invoices.id]
+  owner_id               uuid        [not null, ref: > accounts.id]
+  amount                 integer     [not null, note: 'đồng']
+  currency               varchar(3)  [not null, default: 'VND']
+  gateway                varchar(50) [not null, note: 'vnpay | momo | manual | ...']
+  gateway_transaction_id varchar(191)[unique, note: 'mã do gateway trả về — unique để chống ghi lặp']
+  type                   varchar     [not null, default: 'CHARGE', note: 'CHARGE | REFUND']
+  status                 varchar     [not null, default: 'PENDING', note: 'PENDING | SUCCESS | FAILED']
+  error_message          text
+  gateway_response       text        [note: 'JSON raw response từ gateway']
+  created_at             timestamptz [not null, default: `now()`]
+  updated_at             timestamptz [not null, default: `now()`]
+}

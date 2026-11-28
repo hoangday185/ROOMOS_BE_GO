@@ -1,0 +1,110 @@
+scalar Date      # "YYYY-MM-DD" string — khớp với date fields trong DB
+scalar DateTime  # RFC3339 timestamp
+
+type Query {
+  # Property
+  properties: [Property!]!
+  property(id: ID!): Property
+
+  # Invoice
+  invoice(id: ID!): Invoice
+  invoicesByContract(contractId: ID!): [Invoice!]!
+}
+
+type Mutation {
+  # Property
+  createProperty(input: CreatePropertyInput!): Property!
+  updateProperty(id: ID!, input: UpdatePropertyInput!): Property!
+
+  # Invoice
+  issueInvoice(id: ID!): Invoice!
+  voidInvoice(id: ID!): Invoice!
+  issueLinkInvoice(id: ID!): Invoice!
+
+  # Payment
+  createPayment(input: CreatePaymentInput!): Payment!
+}
+
+# ─── Property ───────────────────────────────────────────────────────────────
+
+type Property {
+  id: ID!
+  name: String!
+  address: String!
+  electricUnitPrice: Int!
+  waterUnitPriceMeter: Int!
+  waterUnitPricePerson: Int!
+  bankBin: String
+  bankAccountNumber: String
+  bankAccountName: String
+  ownerAccountId: ID
+}
+
+input CreatePropertyInput {
+  name: String!
+  address: String!
+  electricUnitPrice: Int!
+  waterUnitPriceMeter: Int!
+  waterUnitPricePerson: Int!
+}
+
+input UpdatePropertyInput {
+  name: String
+  address: String
+  electricUnitPrice: Int
+  waterUnitPriceMeter: Int
+  waterUnitPricePerson: Int
+  bankBin: String
+  bankAccountNumber: String
+  bankAccountName: String
+}
+
+# ─── Invoice ─────────────────────────────────────────────────────────────────
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PARTIAL
+  PAID
+  VOID
+}
+
+type Invoice {
+  id: ID!
+  contractId: ID!
+  billingPeriodId: ID!
+  status: InvoiceStatus!
+  totalAmount: Int!
+  paidAmount: Int!
+  remainingAmount: Int!
+  issuedAt: String
+  publicToken: String
+  lines: [InvoiceLineItem!]!
+}
+
+type InvoiceLineItem {
+  id: ID!
+  invoiceId: ID!
+  lineType: String!
+  description: String!
+  quantity: Int!
+  unit: String!
+  unitPrice: Int!
+  amount: Int!
+  sortOrder: Int!
+}
+
+# ─── Payment ─────────────────────────────────────────────────────────────────
+
+type Payment {
+  id: ID!
+  invoiceId: ID!
+  amount: Int!
+  paidAt: Date!
+}
+
+input CreatePaymentInput {
+  invoiceId: ID!
+  amount: Int!
+  paidAt: Date!
+}

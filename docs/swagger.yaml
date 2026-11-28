@@ -1,0 +1,2418 @@
+basePath: /
+definitions:
+  auth.AccountResp:
+    properties:
+      fullName:
+        type: string
+      id:
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+    type: object
+  auth.LoginReq:
+    properties:
+      password:
+        type: string
+      phone:
+        type: string
+    required:
+    - password
+    - phone
+    type: object
+  auth.LogoutReq:
+    properties:
+      refreshToken:
+        type: string
+    required:
+    - refreshToken
+    type: object
+  auth.RefreshReq:
+    properties:
+      refreshToken:
+        type: string
+    required:
+    - refreshToken
+    type: object
+  auth.RegisterReq:
+    properties:
+      fullName:
+        type: string
+      password:
+        minLength: 6
+        type: string
+      phone:
+        maxLength: 15
+        minLength: 10
+        type: string
+    required:
+    - fullName
+    - password
+    - phone
+    type: object
+  auth.TokenPair:
+    properties:
+      accessToken:
+        type: string
+      refreshToken:
+        type: string
+    type: object
+  billing.ContractSnapshot:
+    properties:
+      billingOccupantCountOverride:
+        type: integer
+      electricUnitPriceOverride:
+        type: integer
+      rentPrice:
+        type: integer
+      waterBillingMode:
+        description: '"BY_METER" | "BY_PERSON"'
+        type: string
+      waterUnitPriceOverride:
+        type: integer
+    type: object
+  billing.ExtraLineInput:
+    properties:
+      amount:
+        type: integer
+      description:
+        type: string
+      lineType:
+        type: string
+      quantity:
+        type: integer
+      unit:
+        type: string
+      unitPrice:
+        type: integer
+    type: object
+  billing.InvoiceInput:
+    properties:
+      contract:
+        $ref: '#/definitions/billing.ContractSnapshot'
+      electricReading:
+        $ref: '#/definitions/billing.MeterReadingSnapshot'
+      extraLines:
+        items:
+          $ref: '#/definitions/billing.ExtraLineInput'
+        type: array
+      occupants:
+        items:
+          $ref: '#/definitions/billing.OccupantSnapshot'
+        type: array
+      period:
+        $ref: '#/definitions/billing.PeriodSnapshot'
+      property:
+        $ref: '#/definitions/billing.PropertySnapshot'
+      services:
+        items:
+          $ref: '#/definitions/billing.ServiceSnapshot'
+        type: array
+      waterReading:
+        allOf:
+        - $ref: '#/definitions/billing.MeterReadingSnapshot'
+        description: nil nếu BY_PERSON
+    type: object
+  billing.MeterReadingSnapshot:
+    properties:
+      currentIndex:
+        type: integer
+      indexBeforeReplacement:
+        type: integer
+      meterWasReplaced:
+        type: boolean
+      previousIndex:
+        type: integer
+    type: object
+  billing.OccupantSnapshot:
+    properties:
+      isCountedForBilling:
+        type: boolean
+      moveInDate:
+        description: '"YYYY-MM-DD"'
+        type: string
+      moveOutDate:
+        description: nil = chưa rời
+        type: string
+    type: object
+  billing.PeriodSnapshot:
+    properties:
+      closingDate:
+        description: '"YYYY-MM-DD"'
+        type: string
+      daysInMonth:
+        type: integer
+      periodFrom:
+        description: '"YYYY-MM-DD"'
+        type: string
+      periodTo:
+        description: '"YYYY-MM-DD"'
+        type: string
+    type: object
+  billing.PropertySnapshot:
+    properties:
+      electricUnitPrice:
+        type: integer
+      waterUnitPriceMeter:
+        type: integer
+      waterUnitPricePerson:
+        type: integer
+    type: object
+  billing.ServiceSnapshot:
+    properties:
+      name:
+        type: string
+      quantity:
+        type: integer
+      unitPrice:
+        type: integer
+    type: object
+  billing_period.BillingPeriodResp:
+    properties:
+      closingDate:
+        type: string
+      id:
+        type: string
+      month:
+        type: integer
+      periodLabel:
+        type: string
+      propertyId:
+        type: string
+      status:
+        type: string
+      year:
+        type: integer
+    type: object
+  billing_period.CreateBillingPeriodReq:
+    properties:
+      closingDate:
+        description: '"YYYY-MM-DD"'
+        type: string
+      month:
+        maximum: 12
+        minimum: 1
+        type: integer
+      periodLabel:
+        type: string
+      propertyId:
+        type: string
+      year:
+        minimum: 2000
+        type: integer
+    required:
+    - closingDate
+    - month
+    - periodLabel
+    - propertyId
+    - year
+    type: object
+  contract.CloseContractServiceReq:
+    properties:
+      effectiveTo:
+        description: '"YYYY-MM-DD"'
+        type: string
+    required:
+    - effectiveTo
+    type: object
+  contract.ContractResp:
+    properties:
+      billingOccupantCountOverride:
+        type: integer
+      depositAmount:
+        type: integer
+      electricUnitPriceOverride:
+        type: integer
+      id:
+        type: string
+      moveInDate:
+        type: string
+      moveOutDate:
+        type: string
+      note:
+        type: string
+      rentPrice:
+        type: integer
+      roomId:
+        type: string
+      status:
+        type: string
+      waterBillingMode:
+        type: string
+      waterUnitPriceOverride:
+        type: integer
+    type: object
+  contract.ContractServiceResp:
+    properties:
+      contractId:
+        type: string
+      effectiveFrom:
+        type: string
+      effectiveTo:
+        type: string
+      id:
+        type: string
+      note:
+        type: string
+      quantity:
+        type: integer
+      serviceItemId:
+        type: string
+      unitPrice:
+        type: integer
+    type: object
+  contract.CreateContractReq:
+    properties:
+      billingOccupantCountOverride:
+        type: integer
+      depositAmount:
+        minimum: 0
+        type: integer
+      electricUnitPriceOverride:
+        type: integer
+      moveInDate:
+        description: '"YYYY-MM-DD"'
+        type: string
+      note:
+        type: string
+      occupants:
+        items:
+          $ref: '#/definitions/contract.CreateOccupantReq'
+        minItems: 1
+        type: array
+      rentPrice:
+        minimum: 0
+        type: integer
+      roomId:
+        type: string
+      waterBillingMode:
+        type: string
+      waterUnitPriceOverride:
+        type: integer
+    required:
+    - moveInDate
+    - occupants
+    - rentPrice
+    - roomId
+    - waterBillingMode
+    type: object
+  contract.CreateContractServiceReq:
+    properties:
+      effectiveFrom:
+        description: '"YYYY-MM-DD"'
+        type: string
+      effectiveTo:
+        type: string
+      note:
+        type: string
+      quantity:
+        minimum: 1
+        type: integer
+      serviceItemId:
+        type: string
+      unitPrice:
+        minimum: 0
+        type: integer
+    required:
+    - effectiveFrom
+    - quantity
+    - serviceItemId
+    type: object
+  contract.CreateOccupantReq:
+    properties:
+      moveInDate:
+        description: '"YYYY-MM-DD"'
+        type: string
+      moveOutDate:
+        type: string
+      personId:
+        type: string
+      role:
+        type: string
+    required:
+    - moveInDate
+    - personId
+    - role
+    type: object
+  contract.OccupantResp:
+    properties:
+      contractId:
+        type: string
+      id:
+        type: string
+      moveInDate:
+        type: string
+      moveOutDate:
+        type: string
+      personId:
+        type: string
+      role:
+        type: string
+    type: object
+  contract.TerminateContractReq:
+    properties:
+      moveOutDate:
+        description: '"YYYY-MM-DD"'
+        type: string
+      note:
+        type: string
+    required:
+    - moveOutDate
+    type: object
+  contract.UpdateContractReq:
+    properties:
+      billingOccupantCountOverride:
+        type: integer
+      depositAmount:
+        type: integer
+      electricUnitPriceOverride:
+        type: integer
+      note:
+        type: string
+      rentPrice:
+        type: integer
+      waterBillingMode:
+        type: string
+      waterUnitPriceOverride:
+        type: integer
+    type: object
+  contract.UpdateOccupantReq:
+    properties:
+      moveOutDate:
+        type: string
+      role:
+        type: string
+    type: object
+  invoice.CreateInvoiceReq:
+    properties:
+      billingInput:
+        allOf:
+        - $ref: '#/definitions/billing.InvoiceInput'
+        description: Input đầy đủ để billing engine tính toán
+      billingPeriodId:
+        type: string
+      contractId:
+        type: string
+    required:
+    - billingInput
+    - billingPeriodId
+    - contractId
+    type: object
+  invoice.InvoiceResp:
+    properties:
+      billingPeriodId:
+        type: string
+      contractId:
+        type: string
+      id:
+        type: string
+      issuedAt:
+        type: string
+      lines:
+        items:
+          $ref: '#/definitions/invoice.LineItemResp'
+        type: array
+      paidAmount:
+        type: integer
+      publicToken:
+        type: string
+      remainingAmount:
+        type: integer
+      status:
+        type: string
+      totalAmount:
+        type: integer
+    type: object
+  invoice.LineItemResp:
+    properties:
+      amount:
+        type: integer
+      description:
+        type: string
+      id:
+        type: string
+      invoiceId:
+        type: string
+      lineType:
+        type: string
+      quantity:
+        type: integer
+      sortOrder:
+        type: integer
+      unit:
+        type: string
+      unitPrice:
+        type: integer
+    type: object
+  meter_reading.CreateMeterReadingReq:
+    properties:
+      billingPeriodId:
+        type: string
+      contractId:
+        type: string
+      currentIndex:
+        minimum: 0
+        type: integer
+      indexBeforeReplacement:
+        type: integer
+      isOpeningReading:
+        type: boolean
+      meterWasReplaced:
+        type: boolean
+      note:
+        type: string
+      previousIndex:
+        minimum: 0
+        type: integer
+      readingDate:
+        description: '"YYYY-MM-DD"'
+        type: string
+      roomId:
+        type: string
+      utilityType:
+        type: string
+    required:
+    - billingPeriodId
+    - contractId
+    - readingDate
+    - roomId
+    - utilityType
+    type: object
+  meter_reading.MeterReadingResp:
+    properties:
+      billingPeriodId:
+        type: string
+      consumption:
+        type: integer
+      contractId:
+        type: string
+      currentIndex:
+        type: integer
+      id:
+        type: string
+      indexBeforeReplacement:
+        type: integer
+      isOpeningReading:
+        type: boolean
+      meterWasReplaced:
+        type: boolean
+      note:
+        type: string
+      previousIndex:
+        type: integer
+      readingDate:
+        type: string
+      roomId:
+        type: string
+      utilityType:
+        type: string
+    type: object
+  meter_reading.UpdateMeterReadingReq:
+    properties:
+      currentIndex:
+        type: integer
+      indexBeforeReplacement:
+        type: integer
+      meterWasReplaced:
+        type: boolean
+      note:
+        type: string
+      previousIndex:
+        type: integer
+      readingDate:
+        type: string
+    type: object
+  payment.CreatePaymentReq:
+    properties:
+      amount:
+        minimum: 1
+        type: integer
+      method:
+        type: string
+      note:
+        type: string
+      paidAt:
+        description: timestamptz string, nil = NOW()
+        type: string
+    required:
+    - amount
+    - method
+    type: object
+  payment.PaymentResp:
+    properties:
+      amount:
+        type: integer
+      id:
+        type: string
+      invoiceId:
+        type: string
+      method:
+        type: string
+      note:
+        type: string
+      paidAt:
+        type: string
+    type: object
+  payment.PublicInvoiceResp:
+    properties:
+      id:
+        type: string
+      lines:
+        items:
+          $ref: '#/definitions/payment.PublicLine'
+        type: array
+      paidAmount:
+        type: integer
+      remainingAmount:
+        type: integer
+      status:
+        type: string
+      totalAmount:
+        type: integer
+    type: object
+  payment.PublicLine:
+    properties:
+      amount:
+        type: integer
+      description:
+        type: string
+      lineType:
+        type: string
+    type: object
+  person.CreatePersonReq:
+    properties:
+      dateOfBirth:
+        type: string
+      ethnicity:
+        type: string
+      fullName:
+        type: string
+      gender:
+        type: string
+      hometown:
+        type: string
+      idCardBackImage:
+        type: string
+      idCardFrontImage:
+        type: string
+      idCardIssueDate:
+        type: string
+      idCardIssuePlace:
+        type: string
+      idCardNumber:
+        type: string
+      nationality:
+        type: string
+      note:
+        type: string
+      occupation:
+        type: string
+      permanentAddress:
+        type: string
+      phone:
+        type: string
+      propertyId:
+        type: string
+      workplace:
+        type: string
+    required:
+    - fullName
+    - gender
+    - propertyId
+    type: object
+  person.PersonResp:
+    properties:
+      createdAt:
+        type: string
+      dateOfBirth:
+        type: string
+      ethnicity:
+        type: string
+      fullName:
+        type: string
+      gender:
+        type: string
+      hometown:
+        type: string
+      id:
+        type: string
+      idCardBackImage:
+        type: string
+      idCardFrontImage:
+        type: string
+      idCardIssueDate:
+        type: string
+      idCardIssuePlace:
+        type: string
+      idCardNumber:
+        type: string
+      nationality:
+        type: string
+      note:
+        type: string
+      occupation:
+        type: string
+      permanentAddress:
+        type: string
+      phone:
+        type: string
+      propertyId:
+        type: string
+      updatedAt:
+        type: string
+      workplace:
+        type: string
+    type: object
+  person.UpdatePersonReq:
+    properties:
+      dateOfBirth:
+        type: string
+      ethnicity:
+        type: string
+      fullName:
+        type: string
+      gender:
+        type: string
+      hometown:
+        type: string
+      idCardBackImage:
+        type: string
+      idCardFrontImage:
+        type: string
+      idCardIssueDate:
+        type: string
+      idCardIssuePlace:
+        type: string
+      idCardNumber:
+        type: string
+      nationality:
+        type: string
+      note:
+        type: string
+      occupation:
+        type: string
+      permanentAddress:
+        type: string
+      phone:
+        type: string
+      workplace:
+        type: string
+    type: object
+  property.CreatePropertyReq:
+    properties:
+      address:
+        type: string
+      electricUnitPrice:
+        minimum: 0
+        type: integer
+      name:
+        type: string
+      waterUnitPriceMeter:
+        minimum: 0
+        type: integer
+      waterUnitPricePerson:
+        minimum: 0
+        type: integer
+    required:
+    - address
+    - electricUnitPrice
+    - name
+    - waterUnitPriceMeter
+    - waterUnitPricePerson
+    type: object
+  property.PropertyResp:
+    properties:
+      address:
+        type: string
+      bankAccountName:
+        type: string
+      bankAccountNumber:
+        type: string
+      bankBin:
+        type: string
+      electricUnitPrice:
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+      ownerAccountId:
+        type: string
+      waterUnitPriceMeter:
+        type: integer
+      waterUnitPricePerson:
+        type: integer
+    type: object
+  property.UpdatePropertyReq:
+    properties:
+      address:
+        type: string
+      bankAccountName:
+        type: string
+      bankAccountNumber:
+        type: string
+      bankBin:
+        type: string
+      electricUnitPrice:
+        type: integer
+      name:
+        type: string
+      waterUnitPriceMeter:
+        type: integer
+      waterUnitPricePerson:
+        type: integer
+    type: object
+  response.Response:
+    properties:
+      data: {}
+      message:
+        type: string
+      statusCode:
+        type: integer
+    type: object
+  room.CreateRoomReq:
+    properties:
+      area:
+        minimum: 0
+        type: number
+      baseRentPrice:
+        minimum: 0
+        type: integer
+      floor:
+        type: integer
+      maxOccupants:
+        minimum: 1
+        type: integer
+      propertyId:
+        type: string
+      roomNumber:
+        type: string
+      roomType:
+        type: string
+    required:
+    - area
+    - baseRentPrice
+    - maxOccupants
+    - propertyId
+    - roomNumber
+    type: object
+  room.MaintenanceReq:
+    properties:
+      isUnderMaintenance:
+        type: boolean
+    type: object
+  room.RoomResp:
+    properties:
+      activeContractId:
+        type: string
+      area:
+        type: number
+      baseRentPrice:
+        type: integer
+      displayOrder:
+        type: integer
+      floor:
+        type: integer
+      id:
+        type: string
+      isUnderMaintenance:
+        type: boolean
+      maxOccupants:
+        type: integer
+      note:
+        type: string
+      propertyId:
+        type: string
+      rentalStatus:
+        type: string
+      roomNumber:
+        type: string
+      roomType:
+        type: string
+    type: object
+  service_item.CreateServiceItemReq:
+    properties:
+      chargeType:
+        type: string
+      defaultPrice:
+        minimum: 0
+        type: integer
+      name:
+        type: string
+      propertyId:
+        type: string
+    required:
+    - chargeType
+    - name
+    - propertyId
+    type: object
+  service_item.ServiceItemResp:
+    properties:
+      chargeType:
+        type: string
+      defaultPrice:
+        type: integer
+      id:
+        type: string
+      isActive:
+        type: boolean
+      name:
+        type: string
+      propertyId:
+        type: string
+    type: object
+  service_item.UpdateServiceItemReq:
+    properties:
+      chargeType:
+        type: string
+      defaultPrice:
+        type: integer
+      isActive:
+        type: boolean
+      name:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API quản lý nhà trọ RoomOS
+  title: RoomOS API
+  version: "1.0"
+paths:
+  /api/auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Thông tin đăng nhập
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.TokenPair'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Đăng nhập
+      tags:
+      - auth
+  /api/auth/logout:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Refresh token cần thu hồi
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LogoutReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Đăng xuất
+      tags:
+      - auth
+  /api/auth/refresh:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Refresh token
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RefreshReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.TokenPair'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Làm mới access token
+      tags:
+      - auth
+  /api/auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Thông tin đăng ký
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.AccountResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Đăng ký tài khoản
+      tags:
+      - auth
+  /api/billing-periods:
+    get:
+      parameters:
+      - description: ID nhà trọ
+        in: query
+        name: propertyId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/billing_period.BillingPeriodResp'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Danh sách kỳ thanh toán theo nhà trọ
+      tags:
+      - billing-period
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Thông tin kỳ thanh toán
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/billing_period.CreateBillingPeriodReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/billing_period.BillingPeriodResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Tạo kỳ thanh toán
+      tags:
+      - billing-period
+  /api/billing-periods/{id}/close:
+    post:
+      parameters:
+      - description: ID kỳ thanh toán
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/billing_period.BillingPeriodResp'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Đóng kỳ thanh toán
+      tags:
+      - billing-period
+  /api/contracts:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Thông tin hợp đồng
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/contract.CreateContractReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/contract.ContractResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Tạo hợp đồng thuê
+      tags:
+      - contract
+  /api/contracts/{id}:
+    get:
+      parameters:
+      - description: ID hợp đồng
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/contract.ContractResp'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Chi tiết hợp đồng
+      tags:
+      - contract
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID hợp đồng
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thông tin cần cập nhật
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/contract.UpdateContractReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/contract.ContractResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Cập nhật hợp đồng
+      tags:
+      - contract
+  /api/contracts/{id}/occupants:
+    get:
+      parameters:
+      - description: ID hợp đồng
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/contract.OccupantResp'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Danh sách nhân khẩu hợp đồng
+      tags:
+      - contract
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID hợp đồng
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thông tin nhân khẩu
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/contract.CreateOccupantReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/contract.OccupantResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Thêm nhân khẩu vào hợp đồng
+      tags:
+      - contract
+  /api/contracts/{id}/occupants/{occupantId}:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID hợp đồng
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: ID nhân khẩu
+        in: path
+        name: occupantId
+        required: true
+        type: string
+      - description: Thông tin cần cập nhật
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/contract.UpdateOccupantReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/contract.OccupantResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Cập nhật nhân khẩu hợp đồng
+      tags:
+      - contract
+  /api/contracts/{id}/services:
+    get:
+      parameters:
+      - description: ID hợp đồng
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/contract.ContractServiceResp'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Danh sách dịch vụ hợp đồng
+      tags:
+      - contract
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID hợp đồng
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thông tin dịch vụ
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/contract.CreateContractServiceReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/contract.ContractServiceResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Thêm dịch vụ vào hợp đồng
+      tags:
+      - contract
+  /api/contracts/{id}/services/{serviceId}:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID hợp đồng
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: ID dịch vụ hợp đồng
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: Ngày kết thúc
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/contract.CloseContractServiceReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/contract.ContractServiceResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Đóng dịch vụ hợp đồng
+      tags:
+      - contract
+  /api/contracts/{id}/terminate:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID hợp đồng
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thông tin chấm dứt
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/contract.TerminateContractReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/contract.ContractResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Chấm dứt hợp đồng
+      tags:
+      - contract
+  /api/invoices:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Thông tin hóa đơn + billing input
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/invoice.CreateInvoiceReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoice.InvoiceResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Tạo hóa đơn
+      tags:
+      - invoice
+  /api/invoices/{id}:
+    get:
+      parameters:
+      - description: ID hóa đơn
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoice.InvoiceResp'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Chi tiết hóa đơn
+      tags:
+      - invoice
+  /api/invoices/{id}/issue:
+    post:
+      parameters:
+      - description: ID hóa đơn
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoice.InvoiceResp'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Phát hành hóa đơn
+      tags:
+      - invoice
+  /api/invoices/{id}/issue-link:
+    post:
+      parameters:
+      - description: ID hóa đơn
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoice.InvoiceResp'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Sinh link thanh toán công khai
+      tags:
+      - invoice
+  /api/invoices/{id}/payments:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID hóa đơn
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thông tin thanh toán
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/payment.CreatePaymentReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/payment.PaymentResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Ghi nhận thanh toán
+      tags:
+      - payment
+  /api/invoices/{id}/void:
+    post:
+      parameters:
+      - description: ID hóa đơn
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoice.InvoiceResp'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Hủy hóa đơn
+      tags:
+      - invoice
+  /api/meter-readings:
+    get:
+      parameters:
+      - description: ID phòng
+        in: query
+        name: roomId
+        required: true
+        type: string
+      - description: ID kỳ thanh toán
+        in: query
+        name: billingPeriodId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/meter_reading.MeterReadingResp'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Danh sách chỉ số công tơ
+      tags:
+      - meter-reading
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Chỉ số công tơ
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/meter_reading.CreateMeterReadingReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/meter_reading.MeterReadingResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Lưu chỉ số công tơ (tạo mới hoặc cập nhật)
+      tags:
+      - meter-reading
+  /api/meter-readings/{id}:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID bản ghi
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thông tin cần cập nhật
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/meter_reading.UpdateMeterReadingReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/meter_reading.MeterReadingResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Cập nhật chỉ số công tơ
+      tags:
+      - meter-reading
+  /api/persons:
+    get:
+      parameters:
+      - description: ID nhà trọ
+        in: query
+        name: propertyId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/person.PersonResp'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Danh sách nhân khẩu theo nhà trọ
+      tags:
+      - person
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Thông tin nhân khẩu
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/person.CreatePersonReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/person.PersonResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Tạo hồ sơ nhân khẩu
+      tags:
+      - person
+  /api/persons/{id}:
+    get:
+      parameters:
+      - description: ID nhân khẩu
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/person.PersonResp'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Chi tiết nhân khẩu
+      tags:
+      - person
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID nhân khẩu
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thông tin cần cập nhật
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/person.UpdatePersonReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/person.PersonResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Cập nhật thông tin nhân khẩu
+      tags:
+      - person
+  /api/properties:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/property.PropertyResp'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Danh sách nhà trọ
+      tags:
+      - property
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Thông tin nhà trọ
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/property.CreatePropertyReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/property.PropertyResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Tạo nhà trọ
+      tags:
+      - property
+  /api/properties/{id}:
+    get:
+      parameters:
+      - description: ID nhà trọ
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/property.PropertyResp'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Chi tiết nhà trọ
+      tags:
+      - property
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID nhà trọ
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thông tin cần cập nhật
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/property.UpdatePropertyReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/property.PropertyResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Cập nhật nhà trọ
+      tags:
+      - property
+  /api/public/invoices/{token}:
+    get:
+      parameters:
+      - description: Public token của hóa đơn
+        in: path
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/payment.PublicInvoiceResp'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Xem hóa đơn công khai (không cần đăng nhập)
+      tags:
+      - payment
+  /api/rooms:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Thông tin phòng
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/room.CreateRoomReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/room.RoomResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Tạo phòng
+      tags:
+      - room
+  /api/rooms/{id}:
+    get:
+      parameters:
+      - description: ID phòng
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/room.RoomResp'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Chi tiết phòng
+      tags:
+      - room
+  /api/rooms/{id}/maintenance:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID phòng
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Trạng thái bảo trì
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/room.MaintenanceReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/room.RoomResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Bật/tắt trạng thái bảo trì phòng
+      tags:
+      - room
+  /api/rooms/map/{propertyId}:
+    get:
+      parameters:
+      - description: ID nhà trọ
+        in: path
+        name: propertyId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/room.RoomResp'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Danh sách phòng theo nhà trọ
+      tags:
+      - room
+  /api/service-items:
+    get:
+      parameters:
+      - description: ID nhà trọ
+        in: query
+        name: propertyId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/service_item.ServiceItemResp'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Danh sách dịch vụ theo nhà trọ
+      tags:
+      - service-item
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Thông tin dịch vụ
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/service_item.CreateServiceItemReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/service_item.ServiceItemResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Tạo dịch vụ
+      tags:
+      - service-item
+  /api/service-items/{id}:
+    delete:
+      parameters:
+      - description: ID dịch vụ
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Xóa dịch vụ
+      tags:
+      - service-item
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID dịch vụ
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thông tin cần cập nhật
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/service_item.UpdateServiceItemReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/service_item.ServiceItemResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: Cập nhật dịch vụ
+      tags:
+      - service-item
+securityDefinitions:
+  BearerAuth:
+    description: Nhập "Bearer {access_token}"
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
